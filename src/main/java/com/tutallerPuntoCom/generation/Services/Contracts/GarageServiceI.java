@@ -2,9 +2,8 @@ package com.tutallerPuntoCom.generation.Services.Contracts;
 
 import com.tutallerPuntoCom.generation.DTos.RequestDTO.WorkshopRequestDTO;
 import com.tutallerPuntoCom.generation.DTos.RequestDTO.WorkshopStatusRequestDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.PageResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.WorkshopResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.WorkshopSummaryDTO;
+import com.tutallerPuntoCom.generation.DTos.ResponseDTo.*;
+import com.tutallerPuntoCom.generation.Utils.Enums.GarageStatus;
 import com.tutallerPuntoCom.generation.Utils.Enums.TypeVehicle;
 import org.springframework.data.domain.Pageable;
 
@@ -19,6 +18,15 @@ public interface GarageServiceI {
             Long serviceId,
             TypeVehicle vehicleType,
             Pageable pageable);
+
+    // Filtro del panel de admin
+    PageResponseDTO<AdminWorkshopSummaryDTO> findAllForAdmin(
+            GarageStatus status,
+            String search,
+            Pageable pageable);
+
+    // Contador de tallers segun su estado
+    WorkshopStatusCountsDTO countByStatus();
 
     // Consultar por su ID
     WorkshopResponseDTO  findById(Long id);
