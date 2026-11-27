@@ -129,6 +129,15 @@ public class GarageServiceImpl implements GarageServiceI {
                 servicesByGarage.getOrDefault(garage.getId(), List.of()))));
     }
 
+    // Panel Admin: Cantidad de tallers sin importar su estado
+    @Override
+    @Transactional(readOnly = true)
+    public WorkshopStatusCountsDTO countByStatus() {
+        return new WorkshopStatusCountsDTO(
+                garageRepository.countByGarageStatus(GarageStatus.ACTIVO),
+                garageRepository.countByGarageStatus(GarageStatus.PENDIENTE),
+                garageRepository.countByGarageStatus(GarageStatus.SUSPENDIDO));
+    }
 
     // Busca y valida si existe un taller segun su id
     @Override
