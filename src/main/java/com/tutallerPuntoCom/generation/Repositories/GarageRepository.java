@@ -41,4 +41,19 @@ public interface GarageRepository extends JpaRepository<Garage, Long> {
             @Param("serviceId") Long serviceId,
             Pageable pageable
             );
+
+    // Listado del panel de admin: cualquier estado (o uno concreto) + búsqueda de texto
+    @Query("""
+            SELECT g FROM Garage g
+            WHERE (:status IS NULL OR g.garageStatus = :status)
+              AND (LOWER(g.name)    LIKE LOWER(CONCAT('%', :q, '%'))
+                OR LOWER(g.nit)     LIKE LOWER(CONCAT('%', :q, '%'))
+                OR LOWER(g.address) LIKE LOWER(CONCAT('%', :q, '%'))
+                OR LOWER(g.city)    LIKE LOWER(CONCAT('%', :q, '%')))
+            """)
+    Page<Garage> searchAdmin(
+            @Param("status") GarageStatus status,
+            @Param("q") String q,
+            Pageable pageable
+    );
 }
