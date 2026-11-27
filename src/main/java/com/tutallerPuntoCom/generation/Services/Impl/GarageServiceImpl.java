@@ -4,10 +4,7 @@ import com.tutallerPuntoCom.generation.DTos.RequestDTO.ScheduleDTO;
 import com.tutallerPuntoCom.generation.DTos.RequestDTO.WorkshopRequestDTO;
 import com.tutallerPuntoCom.generation.DTos.RequestDTO.WorkshopServicesRequestDTO;
 import com.tutallerPuntoCom.generation.DTos.RequestDTO.WorkshopStatusRequestDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.PageResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.ServiceResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.WorkshopResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.WorkshopSummaryDTO;
+import com.tutallerPuntoCom.generation.DTos.ResponseDTo.*;
 import com.tutallerPuntoCom.generation.Exceptions.Customs.EmailAlreadyExistsException;
 import com.tutallerPuntoCom.generation.Exceptions.Customs.NotFoundModelException;
 import com.tutallerPuntoCom.generation.Models.Garage;
@@ -56,7 +53,6 @@ public class GarageServiceImpl implements GarageServiceI {
         this.garageServicesService = garageServicesService;
     }
 
-
     // Crea un nuevo taller en la BD
     @Override
     @Transactional
@@ -75,7 +71,6 @@ public class GarageServiceImpl implements GarageServiceI {
 
         return WorkshopResponseDTO.from(saved, schedule, services);
     }
-
 
     // Filtra para buscar todos los talleres activos y devuelve informacion
     // necesaria de los talleres
@@ -115,6 +110,25 @@ public class GarageServiceImpl implements GarageServiceI {
                 isOpenAt(schedulesByGarage.getOrDefault(garage.getId(), List.of()), now),
                 servicesByGarage.getOrDefault(garage.getId(), List.of()))));
     }
+
+    // Panel Admin: Filtra por todos los talleres sin importar el estado
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDTO<AdminWorkshopSummaryDTO> findAllForAdmin(
+            GarageStatus status,
+            String search,
+            Pageable pageable
+    ) {
+        String cleanSearch = search == null ? "" : search.trim();
+        Page<Garage> page = garageRepository.searchAdmin(status, cleanSearch, pageable);
+        List<Long> ids = page.getContent().stream().map(Garage::getId).toList();
+        Map<Long, List<String>> servicesByGarage = activeServiceNamesByGarage(ids);
+
+        return PageResponseDTO.from(page.map(garage -> AdminWorkshopSummaryDTO.from(
+                garage,
+                servicesByGarage.getOrDefault(garage.getId(), List.of()))));
+    }
+
 
     // Busca y valida si existe un taller segun su id
     @Override
@@ -191,6 +205,18 @@ public class GarageServiceImpl implements GarageServiceI {
                 garage,
                 scheduleService.findByGarage(garage.getId()),
                 garageServicesService.findByGarage(garage.getId()));
+    }
+
+    // Nombres de los servicios activos de varios talleres
+    private Map<Long, List<String>> activeServiceNamesByGarage(List<Long> garageIds) {
+        if (garageIds.isEmpty()) {
+            return Map.of();
+        }
+        return garageServiceRepository.findActiveByGarageIds(garageIds).stream()
+                .collect(Collectors.groupingBy(
+                        gs -> gs.getGarage().getId(),
+                        Collectors.mapping(gs -> gs.getOfferService().getName(),
+                                Collectors.toList())));
     }
 
     private boolean isOpenAt(List<GarageSchedule> schedules, LocalDateTime now) {
