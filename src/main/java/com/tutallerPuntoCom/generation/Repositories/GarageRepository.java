@@ -19,7 +19,10 @@ public interface GarageRepository extends JpaRepository<Garage, Long> {
     // Validar que no exista el correo con otro taller relacionado
     boolean existsByEmailAndIdNot(String email, Long id);
 
-    // Consultas para el filtro
+    // Cantidad de tallers por estado
+    long countByGarageStatus(GarageStatus status);
+
+    // Consultas para el filtro de catalogo
     @Query("""
             SELECT g FROM Garage g
             WHERE g.garageStatus = :status
