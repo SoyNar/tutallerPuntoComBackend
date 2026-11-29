@@ -1,15 +1,9 @@
 package com.tutallerPuntoCom.generation.Services.Contracts;
 
-import com.tutallerPuntoCom.generation.DTos.RequestDTO.ScheduleDTO;
+import com.tutallerPuntoCom.generation.DTos.ResponseDTo.AvailabilityResponseDTO;
 
-import java.util.List;
+import java.time.LocalDate;
 
 public interface GarageScheduleServiceI {
-
-    // Lista de horarios de un taller
-    List<ScheduleDTO> findByGarage(Long garageId);
-
-
-    // Editar horarios de un taller
-    List<ScheduleDTO> replace(Long garageId, List<ScheduleDTO> schedules);
+    AvailabilityResponseDTO getAvailability(Long garageId, LocalDate date);
 }

@@ -1,0 +1,19 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo mensaje de contacto</title>
+</head>
+<body>
+<h2>Nuevo mensaje desde TuTaller</h2>
+
+<p><strong>Nombre:</strong> <span th:text="${name}"></span></p>
+<p><strong>Correo:</strong> <span th:text="${email}"></span></p>
+<p><strong>Asunto:</strong> <span th:text="${subject}"></span></p>
+<p><strong>Teléfono:</strong> <span th:text="${phone}"></span></p>
+
+<h3>Mensaje:</h3>
+<p th:text="${message}"></p>
+</body>
+</html>

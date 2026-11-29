@@ -1,7 +1,6 @@
 package com.tutallerPuntoCom.generation.Services.Impl;
 
 import com.tutallerPuntoCom.generation.DTos.ResponseDTo.PageResponseDTO;
-import com.tutallerPuntoCom.generation.DTos.ResponseDTo.UserProfileResponseDTO;
 import com.tutallerPuntoCom.generation.DTos.ResponseDTo.UserResponseDTO;
 import com.tutallerPuntoCom.generation.Exceptions.Customs.NotFoundModelException;
 import com.tutallerPuntoCom.generation.Models.User;
@@ -23,17 +22,19 @@ public class UserServiceImpl implements UserServiceI {
         this.userRepo = userRepo;
     }
 
-    @Override
     @Transactional(readOnly = true)
+    @Override
     public PageResponseDTO<UserResponseDTO> all(Pageable pageable) {
-        Page<User> page = userRepo.findAllBy(pageable);
-        return PageResponseDTO.from(page.map(UserResponseDTO::from));
+        Page<UserResponseDTO> page = userRepo.findAll(pageable)
+                .map(UserResponseDTO::from);
+
+        return PageResponseDTO.from(page);
     }
 
     @Override
-    public UserProfileResponseDTO findById(Long id) {
-        User user = userRepo.findWithVehiclesById(id).orElseThrow(() -> new NotFoundModelException("Usuario no encontrado con id " + id));
+    public UserResponseDTO findById(Long id) {
+        User user = userRepo.findById(id).orElseThrow(() -> new NotFoundModelException("Usuario no encontrado con id " + id));
 
-        return UserProfileResponseDTO.from(user);
+        return UserResponseDTO.from(user);
     }
 }

@@ -55,6 +55,7 @@ public class SecurityFilterConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/**",
+                                "/api/contact-requests",
                                 "/error",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",

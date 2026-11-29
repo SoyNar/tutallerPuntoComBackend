@@ -103,7 +103,7 @@ public class AppointmentServiceImpl implements AppointmentServiceI {
         appointment.setHour(request.hour());
 
         Appointment saved = appointmentRepository.save(appointment);
-        notify(saved, "Tu cita fue agendada", "appointment-confirmed");
+        notify(saved, "Tu cita fue agendada", "appointment-scheduled");
         return AppointmentResponseDTO.from(saved);
     }
 

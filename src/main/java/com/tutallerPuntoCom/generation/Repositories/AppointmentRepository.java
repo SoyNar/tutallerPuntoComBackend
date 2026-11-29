@@ -27,4 +27,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long>,
     Page<Appointment> findByVehicleUserIdAndStatus(Long userId, AppointmentStatus status, Pageable pageable);
 
     long countByVehicleUserIdAndStatusIn(Long userId, Collection<AppointmentStatus> statuses);
+
+    long countByStatus(AppointmentStatus status);
+
+    long countByDate(LocalDate date);
 }

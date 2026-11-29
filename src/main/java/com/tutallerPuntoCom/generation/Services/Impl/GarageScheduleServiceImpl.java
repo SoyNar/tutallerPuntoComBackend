@@ -1,102 +1,76 @@
 package com.tutallerPuntoCom.generation.Services.Impl;
 
-import com.tutallerPuntoCom.generation.DTos.RequestDTO.ScheduleDTO;
-import com.tutallerPuntoCom.generation.Exceptions.Customs.BusinessRuleException;
+import com.tutallerPuntoCom.generation.DTos.ResponseDTo.AvailabilityResponseDTO;
 import com.tutallerPuntoCom.generation.Exceptions.Customs.NotFoundModelException;
-import com.tutallerPuntoCom.generation.Models.Garage;
 import com.tutallerPuntoCom.generation.Models.GarageSchedule;
+import com.tutallerPuntoCom.generation.Repositories.AppointmentRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageScheduleRepository;
 import com.tutallerPuntoCom.generation.Services.Contracts.GarageScheduleServiceI;
+import com.tutallerPuntoCom.generation.Utils.Enums.AppointmentStatus;
 import com.tutallerPuntoCom.generation.Utils.Enums.DAYS;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
-import java.util.HashSet;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Service
-public class GarageScheduleServiceImpl  implements GarageScheduleServiceI {
+public class GarageScheduleServiceImpl implements GarageScheduleServiceI {
 
     private final GarageRepository garageRepository;
     private final GarageScheduleRepository scheduleRepository;
+    private final AppointmentRepository appointmentRepository;
 
-    public GarageScheduleServiceImpl(GarageRepository garageRepository, GarageScheduleRepository scheduleRepository) {
+    public GarageScheduleServiceImpl(GarageRepository garageRepository,
+                                     GarageScheduleRepository scheduleRepository,
+                                     AppointmentRepository appointmentRepository) {
         this.garageRepository = garageRepository;
         this.scheduleRepository = scheduleRepository;
+        this.appointmentRepository = appointmentRepository;
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<ScheduleDTO> findByGarage(Long garageId){
-        findGarageOrThrow(garageId);
-        return toSortedDtos(scheduleRepository.findByGarageId(garageId));
-    }
-
-    @Override
-    @Transactional
-    public List<ScheduleDTO> replace(Long garageId, List<ScheduleDTO> schedules){
-        Garage garage = findGarageOrThrow(garageId);
-        validate(schedules);
-
-        // Se borra y guarda el horario actual
-        scheduleRepository.deleteByGarageId(garageId);
-
-        List<GarageSchedule> entities = schedules.stream()
-                .map(dto ->{
-                    GarageSchedule schedule = new GarageSchedule();
-                    schedule.setGarage(garage);
-                    schedule.setDaysOfWeek(dto.day());
-                    schedule.setOpenAt(dto.openAt());
-                    schedule.setClosesAt(dto.closesAt());
-                    return schedule;
-                })
-                .toList();
-        return toSortedDtos(scheduleRepository.saveAll(entities));
-    }
-
-
-    // Metodos de apoyo
-
-    //Encontrar taller por su id
-    private Garage findGarageOrThrow(Long garageId){
-        return garageRepository.findById(garageId)
-                .orElseThrow(() -> new NotFoundModelException("No existe un taller con id " + garageId));
-    }
-
-    //
-    private void validate(List<ScheduleDTO> schedules){
-
-        // valida si los horarios estan vacios
-        if (schedules == null){
-            throw new BusinessRuleException("Se debe enviar la lista de horarios");
-        }
-        // Control de dia duplicados por medio de un Set
-        Set<DAYS> seenDays = new HashSet<>();
-        for (ScheduleDTO s : schedules){
-            // se aseguria que no haya campos vacios
-            if (s == null || s.day() == null || s.openAt() == null || s.closesAt() == null){
-                throw new BusinessRuleException("Cada horario debe incluir día, hora de apertura y hora de cierre");
-            }
-            // Validacion de horarios
-            if (!s.openAt().isBefore(s.closesAt())){
-                throw new BusinessRuleException("La hora de apertura debe ser menor que la hora de cierre");
-            }
-            // Si ya un dia repetido lanza la excepcion
-            if (!seenDays.add(s.day())) {
-                throw new BusinessRuleException("El día " + s.day() + " está repetido");
-            }
+    public AvailabilityResponseDTO getAvailability(Long garageId, LocalDate date) {
+        if (!garageRepository.existsById(garageId)) {
+            throw new NotFoundModelException("No se encontró el taller solicitado");
         }
 
+        DAYS day = convertDay(date.getDayOfWeek());
+        GarageSchedule schedule = scheduleRepository.findByGarageIdAndDaysOfWeek(garageId, day)
+                .orElse(null);
+
+        if (schedule == null) {
+            return new AvailabilityResponseDTO(garageId, date, List.of());
+        }
+
+        List<LocalTime> occupied = appointmentRepository
+                .findByGarageIdAndDateAndStatusIn(garageId, date, AppointmentStatus.ACTIVE)
+                .stream().map(appointment -> appointment.getHour()).toList();
+
+        List<LocalTime> available = new ArrayList<>();
+        LocalTime slot = schedule.getOpenAt();
+        while (!slot.plusHours(1).isAfter(schedule.getClosesAt())) {
+            if (!occupied.contains(slot)) {
+                available.add(slot);
+            }
+            slot = slot.plusHours(1);
+        }
+
+        return new AvailabilityResponseDTO(garageId, date, available);
     }
 
-    // Ordena los horarios por dia de la semana
-    private List<ScheduleDTO> toSortedDtos(List<GarageSchedule> schedules) {
-        return schedules.stream()
-                .sorted(Comparator.comparing(GarageSchedule::getDaysOfWeek))
-                .map(ScheduleDTO::from)
-                .toList();
+    private DAYS convertDay(DayOfWeek day) {
+        return switch (day) {
+            case MONDAY -> DAYS.LUNES;
+            case TUESDAY -> DAYS.MARTES;
+            case WEDNESDAY -> DAYS.MIERCOLES;
+            case THURSDAY -> DAYS.JUEVES;
+            case FRIDAY -> DAYS.VIERNES;
+            case SATURDAY -> DAYS.SABADO;
+            case SUNDAY -> DAYS.DOMINGO;
+        };
     }
 }
