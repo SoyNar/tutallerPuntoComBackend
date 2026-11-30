@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo mensaje de contacto</title>
+</head>
+<body style="margin:0; padding:0; background-color:#eaf1ff; font-family:'Manrope', Arial, Helvetica, sans-serif; color:#0b1b3a;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eaf1ff" style="background-color:#eaf1ff; padding:28px 12px;">
+    <tr>
+        <td align="center">
+
+            <!-- Marca -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
+                <tr>
+                    <td align="center" style="padding:0 0 16px 0;">
+                        <span style="font-size:20px; font-weight:800; color:#0b1b3a;">Tu</span><span style="font-size:20px; font-weight:800; color:#4f35ff;">Taller</span>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Tarjeta principal -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px; background-color:#ffffff; border-radius:20px; overflow:hidden; border:1px solid #e3e8f5;">
+
+                <!-- Bloque violeta -->
+                <tr>
+                    <td align="center" bgcolor="#4f35ff" style="background-color:#4f35ff; padding:36px 28px 32px 28px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                            <tr>
+                                <td align="center" width="56" height="56" bgcolor="#ff6a2b" style="background-color:#ff6a2b; border-radius:28px; width:56px; height:56px; font-size:28px; line-height:56px; font-weight:bold; color:#ffffff;">
+                                    &#9993;
+                                </td>
+                            </tr>
+                        </table>
+                        <h1 style="margin:18px 0 6px 0; font-size:28px; line-height:1.2; font-weight:800; color:#ffffff;">
+                            Nuevo mensaje de contacto
+                        </h1>
+                        <p style="margin:0; font-size:16px; line-height:1.5; color:#dfe6ff;">
+                            Recibiste un mensaje desde el formulario de <span th:text="${platformName}">TuTaller</span>.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Datos del cliente -->
+                <tr>
+                    <td style="padding:28px 28px 8px 28px;">
+                        <p style="margin:0 0 12px 0; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; font-weight:bold; color:#6b7694;">
+                            Datos del cliente
+                        </p>
+
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6fc; border:1px solid #e3e8f5; border-radius:12px;">
+                            <tr>
+                                <td style="padding:16px 20px; border-bottom:1px solid #e3e8f5;">
+                                    <p style="margin:0 0 3px 0; font-size:12px; color:#6b7694;">Nombre</p>
+                                    <p style="margin:0; font-size:18px; font-weight:800; color:#0b1b3a;" th:text="${clientName}">Cliente</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:16px 20px; border-bottom:1px solid #e3e8f5;">
+                                    <p style="margin:0 0 3px 0; font-size:12px; color:#6b7694;">Correo</p>
+                                    <p style="margin:0; font-size:16px; font-weight:bold; color:#0b1b3a;" th:text="${clientEmail}">correo@ejemplo.com</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:16px 20px; border-bottom:1px solid #e3e8f5;">
+                                    <p style="margin:0 0 3px 0; font-size:12px; color:#6b7694;">Teléfono</p>
+                                    <p style="margin:0; font-size:16px; font-weight:bold; color:#0b1b3a;" th:text="${clientPhone}">+57 300 000 0000</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:16px 20px;">
+                                    <p style="margin:0 0 3px 0; font-size:12px; color:#6b7694;">Asunto</p>
+                                    <p style="margin:0; font-size:18px; font-weight:800; color:#ff6a2b;" th:text="${subject}">Asunto</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Mensaje -->
+                <tr>
+                    <td style="padding:20px 28px 8px 28px;">
+                        <p style="margin:0 0 12px 0; font-size:12px; text-transform:uppercase; letter-spacing:1.2px; font-weight:bold; color:#6b7694;">
+                            Mensaje
+                        </p>
+                        <div style="background-color:#ffffff; border:1px solid #e3e8f5; border-radius:12px; padding:16px 20px; font-size:15px; line-height:1.7; color:#0b1b3a; white-space:pre-wrap;" th:text="${message}">Mensaje del cliente</div>
+                    </td>
+                </tr>
+
+                <!-- Nota -->
+                <tr>
+                    <td style="padding:20px 28px 32px 28px;">
+                        <p style="margin:0; font-size:14px; line-height:1.7; color:#6b7694;">
+                            Para responder, escribe directamente al correo del cliente.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Pie -->
+                <tr>
+                    <td align="center" bgcolor="#f3f6fc" style="background-color:#f3f6fc; border-top:1px solid #e3e8f5; padding:18px 28px;">
+                        <p style="margin:0; font-size:12px; line-height:1.6; color:#6b7694;">
+                            Equipo Tu Taller
+                        </p>
+                    </td>
+                </tr>
+
+            </table>
+
+            <!-- Nota al pie -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;">
+                <tr>
+                    <td align="center" style="padding:16px 12px 0 12px;">
+                        <p style="margin:0; font-size:12px; color:#6b7694;">
+                            Recibiste este correo porque alguien envió un mensaje desde el formulario de contacto.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

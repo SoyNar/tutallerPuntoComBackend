@@ -20,14 +20,12 @@ public record ContactRequestDTO(
         @NotBlank(message = "El teléfono es obligatorio")
         @Pattern(regexp = "^[0-9+() -]{9,20}$",
                 message = "El teléfono no es válido")
-        String telefono,
+        String phone,
 
         @NotBlank(message = "El mensaje no puede estar vacío")
         @Size(max = 1000, message = "El mensaje no puede superar 1000 caracteres")
-        String mensaje,
+        String message,
 
-        Long garageId,
-
-        List<Long> serviceIds
+        String subject
 
 ) {}
