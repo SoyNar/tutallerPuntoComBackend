@@ -82,14 +82,15 @@ public class GarageServiceImpl implements GarageServiceI {
             String city,
             Long serviceId,
             TypeVehicle vehicleType,
-            Pageable pageable)
-    {
+            String q,
+            Pageable pageable) {
+
         String cleanCity = (city == null || city.isBlank()) ? null : city.trim();
+        String cleanQuery = (q == null || q.isBlank()) ? null : q.trim();
 
         Page<Garage> page = garageRepository.search(
-                GarageStatus.ACTIVO, cleanCity, vehicleType, serviceId, pageable);
+                GarageStatus.ACTIVO, cleanCity, vehicleType, serviceId, cleanQuery, pageable);
 
-        // Dos consultas extra para toda la pagina: horarios y servicios
         List<Long> ids = page.getContent().stream().map(Garage::getId).toList();
 
         Map<Long, List<GarageSchedule>> schedulesByGarage = ids.isEmpty()

@@ -17,6 +17,7 @@ public interface GarageServiceI {
             String city,
             Long serviceId,
             TypeVehicle vehicleType,
+            String q,
             Pageable pageable);
 
     // Filtro del panel de admin

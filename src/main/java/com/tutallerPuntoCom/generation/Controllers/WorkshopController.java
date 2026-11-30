@@ -51,14 +51,15 @@ public class WorkshopController {
 
     @GetMapping
     public ResponseEntity<PageResponseDTO<WorkshopSummaryDTO>> findAll(
-            @RequestParam(name = "ciudad", required = false) String city,
-            @RequestParam(name = "servicio", required = false) Long serviceId,
-            @RequestParam(name = "tipoVehiculo", required = false) TypeVehicle vehicleType,
-            @ParameterObject @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+            @RequestParam(name = "city", required = false) String city,
+            @RequestParam(name = "serviceId", required = false) Long serviceId,
+            @RequestParam(name = "vehicleType", required = false) TypeVehicle vehicleType,
+            @RequestParam(name = "q", required = false) String q,
+            @ParameterObject
+            @PageableDefault(size = 6) Pageable pageable) {
 
-        return ResponseEntity.ok(garageService.findAll(city, serviceId, vehicleType, pageable));
+        return ResponseEntity.ok(garageService.findAll(city, serviceId, vehicleType, q, pageable));
     }
-
     @GetMapping("/{id}")
     public ResponseEntity<WorkshopResponseDTO> findById(@PathVariable Long id) {
         return ResponseEntity.ok(garageService.findById(id));
