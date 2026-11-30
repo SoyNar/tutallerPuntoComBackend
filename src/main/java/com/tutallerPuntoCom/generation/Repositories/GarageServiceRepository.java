@@ -1,5 +1,6 @@
 package com.tutallerPuntoCom.generation.Repositories;
 
+import com.tutallerPuntoCom.generation.Models.Garage;
 import com.tutallerPuntoCom.generation.Models.GarageService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,7 +14,7 @@ import java.util.Optional;
 public interface GarageServiceRepository extends JpaRepository<GarageService, Long> {
 
     Optional<GarageService> findByGarageIdAndOfferServiceId(Long garageId, Long serviceId);
-
+    boolean existsByGarage(Garage garage);
     // Trae el servicio del catalogo en una sola consulta
     @Query("""
             SELECT gs FROM GarageService gs
