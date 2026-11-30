@@ -24,23 +24,27 @@ public interface GarageRepository extends JpaRepository<Garage, Long> {
 
     // Consultas para el filtro de catalogo
     @Query("""
-            SELECT g FROM Garage g
-            WHERE g.garageStatus = :status
-              AND (:city IS NULL OR LOWER(g.city) = LOWER(:city))
-              AND (:vehicleType IS NULL
-                   OR g.typeVehicle = :vehicleType
-                   OR g.typeVehicle = com.tutallerPuntoCom.generation.Utils.Enums.TypeVehicle.AMBOS)
-              AND (:serviceId IS NULL OR EXISTS (
-                   SELECT gs.id FROM GarageService gs
-                   WHERE gs.garage = g AND gs.offerService.id = :serviceId))
-            """)
+        SELECT g FROM Garage g
+        WHERE g.garageStatus = :status
+          AND (:city IS NULL OR LOWER(g.city) = LOWER(:city))
+          AND (:vehicleType IS NULL
+               OR g.typeVehicle = :vehicleType
+               OR g.typeVehicle = com.tutallerPuntoCom.generation.Utils.Enums.TypeVehicle.AMBOS)
+          AND (:serviceId IS NULL OR EXISTS (
+               SELECT gs.id FROM GarageService gs
+               WHERE gs.garage = g AND gs.offerService.id = :serviceId))
+          AND (:q IS NULL OR :q = ''
+               OR LOWER(g.name) LIKE LOWER(CONCAT('%', :q, '%'))
+               OR LOWER(g.city) LIKE LOWER(CONCAT('%', :q, '%')))
+        """)
     Page<Garage> search(
-            @Param(value = "status") GarageStatus status,
+            @Param("status") GarageStatus status,
             @Param("city") String city,
             @Param("vehicleType") TypeVehicle vehicleType,
             @Param("serviceId") Long serviceId,
+            @Param("q") String q,
             Pageable pageable
-            );
+    );
 
     // Listado del panel de admin: cualquier estado (o uno concreto) + búsqueda por nombre o ciudad
     @Query("""
