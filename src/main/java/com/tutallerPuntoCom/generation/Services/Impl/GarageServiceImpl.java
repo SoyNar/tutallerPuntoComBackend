@@ -97,12 +97,8 @@ public class GarageServiceImpl implements GarageServiceI {
                 : scheduleRepository.findByGarageIdIn(ids).stream()
                 .collect(Collectors.groupingBy(s -> s.getGarage().getId()));
 
-        Map<Long, List<ServiceSummaryResponseDTO>> servicesByGarage = ids.isEmpty()
-                ? Map.of()
-                : garageServiceRepository.findActiveByGarageIds(ids).stream()
-                .collect(Collectors.groupingBy(
-                        gs -> gs.getGarage().getId(),
-                        Collectors.mapping(ServiceSummaryResponseDTO::from, Collectors.toList())));
+        Map<Long, List<ServiceSummaryResponseDTO>> servicesByGarage =
+                activeServicesByGarage(ids, ServiceSummaryResponseDTO::from);
 
         LocalDateTime now = LocalDateTime.now(ZONE);
 
