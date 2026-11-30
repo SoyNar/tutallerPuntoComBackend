@@ -65,7 +65,6 @@ public class GarageServiceImpl implements GarageServiceI {
         applyData(garage, request);
         Garage saved = garageRepository.save(garage);
 
-        // Estos dos métodos también son @Transactional: se UNEN a la transacción abierta aquí.
         List<ScheduleDTO> schedule = scheduleService.replace(saved.getId(), request.schedule());
         List<ServiceResponseDTO> services = garageServicesService.replace(
                 saved.getId(), new WorkshopServicesRequestDTO(request.services()));
@@ -96,7 +95,12 @@ public class GarageServiceImpl implements GarageServiceI {
                 : scheduleRepository.findByGarageIdIn(ids).stream()
                 .collect(Collectors.groupingBy(s -> s.getGarage().getId()));
 
-        Map<Long, List<String>> servicesByGarage = activeServiceNamesByGarage(ids);
+        Map<Long, List<ServiceSummaryResponseDTO>> servicesByGarage = ids.isEmpty()
+                ? Map.of()
+                : garageServiceRepository.findActiveByGarageIds(ids).stream()
+                .collect(Collectors.groupingBy(
+                        gs -> gs.getGarage().getId(),
+                        Collectors.mapping(ServiceSummaryResponseDTO::from, Collectors.toList())));
 
         LocalDateTime now = LocalDateTime.now(ZONE);
 
