@@ -11,6 +11,7 @@ import com.tutallerPuntoCom.generation.Repositories.OfferServiceRepository;
 import com.tutallerPuntoCom.generation.Utils.Enums.CategoryServices;
 import com.tutallerPuntoCom.generation.Utils.Enums.DAYS;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 @Component
+@ConditionalOnProperty(name = "app.seed.garages", havingValue = "true")
 public class GarageSeeder implements CommandLineRunner {
 
 
