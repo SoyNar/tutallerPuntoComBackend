@@ -9,6 +9,7 @@ import com.tutallerPuntoCom.generation.Exceptions.Customs.EmailAlreadyExistsExce
 import com.tutallerPuntoCom.generation.Exceptions.Customs.NotFoundModelException;
 import com.tutallerPuntoCom.generation.Models.Garage;
 import com.tutallerPuntoCom.generation.Models.GarageSchedule;
+import com.tutallerPuntoCom.generation.Models.GarageService;
 import com.tutallerPuntoCom.generation.Repositories.GarageRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageScheduleRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageServiceRepository;
@@ -28,6 +29,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -215,16 +217,23 @@ public class GarageServiceImpl implements GarageServiceI {
                 garageServicesService.findByGarage(garage.getId()));
     }
 
-    // Nombres de los servicios activos de varios talleres
-    private Map<Long, List<String>> activeServiceNamesByGarage(List<Long> garageIds) {
+    // Agrupa servicios activos por taller aplicando el mapeador indicado
+    private <T> Map<Long, List<T>> activeServicesByGarage(
+            List<Long> garageIds,
+            Function<GarageService, T> mapper) {
         if (garageIds.isEmpty()) {
             return Map.of();
         }
         return garageServiceRepository.findActiveByGarageIds(garageIds).stream()
                 .collect(Collectors.groupingBy(
                         gs -> gs.getGarage().getId(),
-                        Collectors.mapping(gs -> gs.getOfferService().getName(),
-                                Collectors.toList())));
+                        Collectors.mapping(mapper, Collectors.toList())));
+    }
+
+
+    // Nombres de los servicios activos de varios talleres
+    private Map<Long, List<String>> activeServiceNamesByGarage(List<Long> garageIds) {
+        return activeServicesByGarage(garageIds, gs -> gs.getOfferService().getName());
     }
 
     private boolean isOpenAt(List<GarageSchedule> schedules, LocalDateTime now) {
