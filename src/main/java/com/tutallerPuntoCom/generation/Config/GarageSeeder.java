@@ -69,7 +69,9 @@ public class GarageSeeder implements CommandLineRunner {
     public void run(String... args) {
         List<OfferService> catalog = seedCatalog();
 
-        for (GarageData data : GARAGES) {
+        for (int i = 0; i < GARAGES.size(); i++) {
+            GarageData data = GARAGES.get(i);
+
             Garage garage = garageRepository.findByEmail(data.email())
                     .orElseGet(() -> garageRepository.save(buildGarage(data)));
 
@@ -77,7 +79,7 @@ public class GarageSeeder implements CommandLineRunner {
                 createSchedules(garage);
             }
             if (!garageServiceRepository.existsByGarage(garage)) {
-                assignServices(garage, catalog);
+                assignServices(garage, catalog, i);
             }
         }
     }
@@ -123,8 +125,11 @@ public class GarageSeeder implements CommandLineRunner {
         }
     }
 
-    private void assignServices(Garage garage, List<OfferService> catalog) {
-        for (OfferService offer : catalog) {
+    private void assignServices(Garage garage, List<OfferService> catalog, int garageIndex) {
+        int first = (garageIndex * 2) % catalog.size();
+        int second = (first + 1) % catalog.size();
+
+        for (OfferService offer : List.of(catalog.get(first), catalog.get(second))) {
             GarageService garageService = new GarageService();
             garageService.setGarage(garage);
             garageService.setOfferService(offer);
