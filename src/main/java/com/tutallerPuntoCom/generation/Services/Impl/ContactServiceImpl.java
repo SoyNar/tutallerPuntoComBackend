@@ -4,10 +4,12 @@ import com.tutallerPuntoCom.generation.DTos.RequestDTO.ContactRequestDTO;
 import com.tutallerPuntoCom.generation.Services.Contracts.ContactServiceI;
 import com.tutallerPuntoCom.generation.Services.Contracts.EmailServiceI;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Service
 public class ContactServiceImpl implements ContactServiceI {
 
     private final EmailServiceI emailService;
