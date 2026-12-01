@@ -14,7 +14,7 @@ public class ContactServiceImpl implements ContactServiceI {
 
     private final EmailServiceI emailService;
 
-    @Value("${app.contact.to:${app.mail.from}}")
+    @Value("${app.contact.email}")
     private String contactEmail;
 
     public ContactServiceImpl(EmailServiceI emailService) {
