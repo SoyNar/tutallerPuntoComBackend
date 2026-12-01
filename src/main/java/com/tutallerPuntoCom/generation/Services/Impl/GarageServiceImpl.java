@@ -9,6 +9,7 @@ import com.tutallerPuntoCom.generation.Exceptions.Customs.EmailAlreadyExistsExce
 import com.tutallerPuntoCom.generation.Exceptions.Customs.NotFoundModelException;
 import com.tutallerPuntoCom.generation.Models.Garage;
 import com.tutallerPuntoCom.generation.Models.GarageSchedule;
+import com.tutallerPuntoCom.generation.Models.GarageService;
 import com.tutallerPuntoCom.generation.Repositories.GarageRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageScheduleRepository;
 import com.tutallerPuntoCom.generation.Repositories.GarageServiceRepository;
@@ -28,6 +29,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -53,7 +55,6 @@ public class GarageServiceImpl implements GarageServiceI {
         this.garageServicesService = garageServicesService;
     }
 
-
     // Crea un nuevo taller en la BD
     @Override
     @Transactional
@@ -73,7 +74,6 @@ public class GarageServiceImpl implements GarageServiceI {
         return WorkshopResponseDTO.from(saved, schedule, services);
     }
 
-
     // Filtra para buscar todos los talleres activos y devuelve informacion
     // necesaria de los talleres
     @Override
@@ -82,14 +82,15 @@ public class GarageServiceImpl implements GarageServiceI {
             String city,
             Long serviceId,
             TypeVehicle vehicleType,
-            Pageable pageable)
-    {
+            String q,
+            Pageable pageable) {
+
         String cleanCity = (city == null || city.isBlank()) ? null : city.trim();
+        String cleanQuery = (q == null || q.isBlank()) ? null : q.trim();
 
         Page<Garage> page = garageRepository.search(
-                GarageStatus.ACTIVO, cleanCity, vehicleType, serviceId, pageable);
+                GarageStatus.ACTIVO, cleanCity, vehicleType, serviceId, cleanQuery, pageable);
 
-        // Dos consultas extra para toda la pagina: horarios y servicios
         List<Long> ids = page.getContent().stream().map(Garage::getId).toList();
 
         Map<Long, List<GarageSchedule>> schedulesByGarage = ids.isEmpty()
@@ -97,12 +98,8 @@ public class GarageServiceImpl implements GarageServiceI {
                 : scheduleRepository.findByGarageIdIn(ids).stream()
                 .collect(Collectors.groupingBy(s -> s.getGarage().getId()));
 
-        Map<Long, List<ServiceSummaryResponseDTO>> servicesByGarage = ids.isEmpty()
-                ? Map.of()
-                : garageServiceRepository.findActiveByGarageIds(ids).stream()
-                .collect(Collectors.groupingBy(
-                        gs -> gs.getGarage().getId(),
-                        Collectors.mapping(ServiceSummaryResponseDTO::from, Collectors.toList())));
+        Map<Long, List<ServiceSummaryResponseDTO>> servicesByGarage =
+                activeServicesByGarage(ids, ServiceSummaryResponseDTO::from);
 
         LocalDateTime now = LocalDateTime.now(ZONE);
 
@@ -110,6 +107,34 @@ public class GarageServiceImpl implements GarageServiceI {
                 garage,
                 isOpenAt(schedulesByGarage.getOrDefault(garage.getId(), List.of()), now),
                 servicesByGarage.getOrDefault(garage.getId(), List.of()))));
+    }
+
+    // Panel Admin: Filtra por todos los talleres sin importar el estado
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDTO<AdminWorkshopSummaryDTO> findAllForAdmin(
+            GarageStatus status,
+            String search,
+            Pageable pageable
+    ) {
+        String cleanSearch = search == null ? "" : search.trim();
+        Page<Garage> page = garageRepository.searchAdmin(status, cleanSearch, pageable);
+        List<Long> ids = page.getContent().stream().map(Garage::getId).toList();
+        Map<Long, List<String>> servicesByGarage = activeServiceNamesByGarage(ids);
+
+        return PageResponseDTO.from(page.map(garage -> AdminWorkshopSummaryDTO.from(
+                garage,
+                servicesByGarage.getOrDefault(garage.getId(), List.of()))));
+    }
+
+    // Panel Admin: Cantidad de tallers sin importar su estado
+    @Override
+    @Transactional(readOnly = true)
+    public WorkshopStatusCountsDTO countByStatus() {
+        return new WorkshopStatusCountsDTO(
+                garageRepository.countByGarageStatus(GarageStatus.ACTIVO),
+                garageRepository.countByGarageStatus(GarageStatus.PENDIENTE),
+                garageRepository.countByGarageStatus(GarageStatus.SUSPENDIDO));
     }
 
     // Busca y valida si existe un taller segun su id
@@ -129,7 +154,6 @@ public class GarageServiceImpl implements GarageServiceI {
         if (garageRepository.existsByEmailAndIdNot(request.email(), id)){
             throw new EmailAlreadyExistsException("Ya existe un taller registrado con ese correo");
         }
-
         applyData(garage, request);
 
         List<ScheduleDTO> schedule = scheduleService.replace(id, request.schedule());
@@ -157,6 +181,7 @@ public class GarageServiceImpl implements GarageServiceI {
     }
 
     // Metodos privados
+
     private Garage findGarage(Long id){
         return garageRepository.findById(id)
                 .orElseThrow(() -> new NotFoundModelException("No existe un taller con id " + id));
@@ -187,6 +212,25 @@ public class GarageServiceImpl implements GarageServiceI {
                 garage,
                 scheduleService.findByGarage(garage.getId()),
                 garageServicesService.findByGarage(garage.getId()));
+    }
+
+    // Agrupa servicios activos por taller aplicando el mapeador indicado
+    private <T> Map<Long, List<T>> activeServicesByGarage(
+            List<Long> garageIds,
+            Function<GarageService, T> mapper) {
+        if (garageIds.isEmpty()) {
+            return Map.of();
+        }
+        return garageServiceRepository.findActiveByGarageIds(garageIds).stream()
+                .collect(Collectors.groupingBy(
+                        gs -> gs.getGarage().getId(),
+                        Collectors.mapping(mapper, Collectors.toList())));
+    }
+
+
+    // Nombres de los servicios activos de varios talleres
+    private Map<Long, List<String>> activeServiceNamesByGarage(List<Long> garageIds) {
+        return activeServicesByGarage(garageIds, gs -> gs.getOfferService().getName());
     }
 
     private boolean isOpenAt(List<GarageSchedule> schedules, LocalDateTime now) {
