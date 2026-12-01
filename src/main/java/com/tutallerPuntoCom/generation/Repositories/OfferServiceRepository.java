@@ -12,4 +12,5 @@ public interface OfferServiceRepository extends JpaRepository<OfferService, Long
     Page<OfferService> findByActiveTrue(Pageable pageable);
     Page<OfferService> findByActiveTrueAndCategoryServices(CategoryServices categoryServices, Pageable pageable);
     Optional<OfferService> findByIdAndActiveTrue(Long id);
+    boolean existsByName(String name);
 }

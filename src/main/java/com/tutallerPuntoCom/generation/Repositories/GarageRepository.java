@@ -9,12 +9,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface GarageRepository extends JpaRepository<Garage, Long> {
 
     //Contrato
 
     // Validar si ya existe el correo ingresado
     boolean existsByEmail (String email);
+    Optional<Garage> findByEmail(String email);
 
     // Validar que no exista el correo con otro taller relacionado
     boolean existsByEmailAndIdNot(String email, Long id);

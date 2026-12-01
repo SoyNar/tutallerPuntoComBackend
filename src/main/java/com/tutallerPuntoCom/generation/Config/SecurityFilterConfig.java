@@ -58,7 +58,8 @@ public class SecurityFilterConfig {
                                 "/error",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
-                                "/swagger-ui.html"
+                                "/swagger-ui.html",
+                                "/api/contact/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/workshops/**", "/api/services/**", "/api/service-categories/**").permitAll()
                         .anyRequest().authenticated()
