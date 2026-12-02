@@ -101,6 +101,8 @@ public class AppointmentServiceImpl implements AppointmentServiceI {
         appointment.setService(garageService.getOfferService());
         appointment.setDate(request.date());
         appointment.setHour(request.hour());
+        // Las citas quedan confirmadas al crearse (no requieren aprobación del taller).
+        appointment.setStatus(AppointmentStatus.CONFIRMADA);
 
         Appointment saved = appointmentRepository.save(appointment);
         notify(saved, "Tu cita fue agendada", "appointment-scheduled");
