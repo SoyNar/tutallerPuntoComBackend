@@ -48,7 +48,7 @@ public class AppointmentServiceImpl implements AppointmentServiceI {
 
     private static final ZoneId ZONE = ZoneId.of("America/Bogota");
     private static final long MIN_HOURS_TO_BOOK = 2;
-    private static final long MIN_HOURS_TO_CHANGE = 24;
+    private static final long MIN_HOURS_TO_CHANGE = 2;
     private static final long SLOT_CAPACITY = 1;
 
     private final AppointmentRepository appointmentRepository;
@@ -101,6 +101,8 @@ public class AppointmentServiceImpl implements AppointmentServiceI {
         appointment.setService(garageService.getOfferService());
         appointment.setDate(request.date());
         appointment.setHour(request.hour());
+        // Las citas quedan confirmadas al crearse (no requieren aprobación del taller).
+        appointment.setStatus(AppointmentStatus.CONFIRMADA);
 
         Appointment saved = appointmentRepository.save(appointment);
         notify(saved, "Tu cita fue agendada", "appointment-confirmed");
